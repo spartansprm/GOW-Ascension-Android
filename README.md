@@ -68,8 +68,6 @@ pantalla o Salir. La partida sigue detrás; para pausarla, pulsa START antes.
 
 **Ayuda**:
 
-- **Guardar un informe**: crea un `.zip` con tus opciones y las tres últimas partidas, para contar un fallo. No se envía
-  a nadie.
 - **Borrar los efectos preparados**: solo si ves colores o formas raras después de actualizar. La siguiente partida
   vuelve a dar tirones mientras los prepara; las partidas guardadas no se tocan.
 - Preguntas frecuentes y las licencias del software libre que usa la app.
@@ -79,8 +77,8 @@ pantalla o Salir. La partida sigue detrás; para pausarla, pulsa START antes.
 ## Rendimiento
 
 En un **Samsung Galaxy A54** (Exynos 1380, Mali-G68) va a unos **6–11 FPS** a 720p con sombras, según la zona, y baja a
-**4–6 FPS** en las más pesadas. En un **POCO X7 Pro** iba a unos **10–15 FPS** con sombras (medido con una versión
-anterior a la 1.0.0). El juego llega como mucho a 30 FPS, como en PS3.
+**4–6 FPS** en las más pesadas. En un **POCO X7 Pro** iba a unos **15–20 FPS** con sombras (medido con una versión
+anterior a la 1.0.0). El juego llega como mucho a 30 FPS, como en PS3, actualmente esta limitado a la arquitectura.
 
 Lo que más ayuda es quitar las **sombras en movimiento** (Equilibrado, el de fábrica) o elegir **Fluidez**.
 
