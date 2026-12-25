@@ -77,7 +77,7 @@ pantalla o Salir. La partida sigue detrás; para pausarla, pulsa START antes.
 ## Rendimiento
 
 En un **Samsung Galaxy A54** (Exynos 1380, Mali-G68) va a unos **6–11 FPS** a 720p con sombras, según la zona, y baja a
-**4–6 FPS** en las más pesadas. En un **POCO X7 Pro** iba a unos **15–20 FPS** con sombras. El juego esta limitado a 30 FPS, como en PS3, actualmente el rendimiento esta limitado a la arquitectura del port.
+**4–6 FPS** en las más pesadas. En un **POCO X7 Pro** iba a unos **15–20 FPS** con sombras. El juego está limitado a 30 FPS, como en PS3, actualmente el rendimiento está limitado por la arquitectura del port.
 
 Lo que más ayuda es quitar las **sombras en movimiento** (Equilibrado, el de fábrica) o elegir **Fluidez**.
 
@@ -99,7 +99,7 @@ Lo que más ayuda es quitar las **sombras en movimiento** (Equilibrado, el de f�
 
 Este port parte de **[GoW-Ascension-Recomp](https://github.com/bc160201983/GoW-Ascension-Recomp), de BilalReloaded**,
 que hizo el trabajo de fondo: la recompilación estática de God of War: Ascension desde el ejecutable de PS3 y la versión
-de Windows con Direct3D 12, sobre el runtime **ps3recomp**.
+de Windows con Direct3D 12, sobre el runtime **ps3recomp**. La adaptación a Android es de **spartansprm**.
 
 El desarrollo de este port fue asistido con IA.
 
