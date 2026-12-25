@@ -30,8 +30,7 @@ Los idiomas de los textos y de las voces son los que tenga tu disco.
 
 ## Del teléfono
 
-- Android 10 o superior, **ARM64**, con CPU **ARMv8.2** o más nueva (Snapdragon 845, Exynos 990, Helio G90, Dimensity
-  o posteriores).
+- Android 10 o superior, **ARM64**, con CPU **ARMv8.2** o más nueva.
 - **Vulkan**. Probado en Mali-G68 (Galaxy A54) y Mali-G720 (POCO X7 Pro).
 
 ---
