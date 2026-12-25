@@ -77,8 +77,7 @@ pantalla o Salir. La partida sigue detrás; para pausarla, pulsa START antes.
 ## Rendimiento
 
 En un **Samsung Galaxy A54** (Exynos 1380, Mali-G68) va a unos **6–11 FPS** a 720p con sombras, según la zona, y baja a
-**4–6 FPS** en las más pesadas. En un **POCO X7 Pro** iba a unos **15–20 FPS** con sombras (medido con una versión
-anterior a la 1.0.0). El juego llega como mucho a 30 FPS, como en PS3, actualmente esta limitado a la arquitectura del port.
+**4–6 FPS** en las más pesadas. En un **POCO X7 Pro** iba a unos **15–20 FPS** con sombras. El juego llega como esta limitado a 30 FPS, como en PS3, actualmente el rendimiento esta limitado a la arquitectura del port.
 
 Lo que más ayuda es quitar las **sombras en movimiento** (Equilibrado, el de fábrica) o elegir **Fluidez**.
 
