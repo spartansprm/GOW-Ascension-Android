@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Vulkan 1.0 is what the renderer needs (any arm64 device of the API level). -->
+    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400000" android:required="true" />
+    <application
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:allowBackup="false">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- The title runs in its own process: sys_process_exit ends that
+             process, and the runtime's global state is never reused. -->
+        <!-- A title with a picture: the Vulkan renderer presents into this
+             activity's SurfaceView. Same process as RuntimeService. -->
+        <activity
+            android:name=".GameActivity"
+            android:exported="false"
+            android:process=":runtime"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density" />
+        <service
+            android:name=".RuntimeService"
+            android:exported="false"
+            android:process=":runtime" />
+    </application>
+</manifest>

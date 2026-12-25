@@ -1,0 +1,114 @@
+name: CI (arm64 runtime + Android APK, no game files)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  arm64-qemu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross toolchain and qemu
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld ninja-build cmake \
+            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu qemu-user libvulkan-dev
+      - name: arm64 runtime, SPU NEON, game host and launcher checks
+        run: bash tools/run-arm64-tests.sh build/arm64
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arm64-logs
+          path: build/arm64/*.log
+          if-no-files-found: ignore
+
+  vulkan-lavapipe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang, Vulkan headers and Mesa's lavapipe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang ninja-build cmake \
+            libvulkan-dev mesa-vulkan-drivers vulkan-tools
+          vulkaninfo --summary | grep -E 'deviceName|apiVersion' || true
+      - name: Host window, host scenes (fixed function + guest programs), boot on Vulkan
+        run: bash tools/run-vulkan-tests.sh build/vulkan
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vulkan-logs
+          path: build/vulkan/*.log
+          if-no-files-found: ignore
+
+  android-runtime-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install pinned Android tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;27.2.12479018' 'cmake;3.31.6'
+      - name: Game host for Android (synthetic lift, NDK / bionic)
+        run: |
+          sudo apt-get install -y --no-install-recommends ninja-build
+          bash tools/check-game-host.sh build/android-game-host \
+            "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-28 -DANDROID_STL=c++_shared \
+            -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON
+          find build/android-game-host/game -name 'libgowa.so' | grep -q .
+      - name: Build the self-test APK
+        run: |
+          cd android
+          bash ./gradlew --no-daemon :app:assembleDebug :app:lintDebug
+      - name: Check packaging
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 "$APK"
+          unzip -l "$APK" | tee apk.txt
+          for f in lib/arm64-v8a/libgowa_jni.so lib/arm64-v8a/libps3smoke.so lib/arm64-v8a/libps3host.so lib/arm64-v8a/libc++_shared.so assets/selftest/smoke.elf; do
+            grep -q " $f\$" apk.txt || { echo "missing $f"; exit 1; }
+          done
+          # The renderer is in: Vulkan backend, host window and glslang.
+          unzip -o -q "$APK" lib/arm64-v8a/libps3host.so -d apkcheck
+          NM="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
+          for sym in rsx_vulkan_backend_init ps3_video_host_set_window ps3_video_host_set_platform; do
+            "$NM" -D --defined-only apkcheck/lib/arm64-v8a/libps3host.so | grep -q " $sym\$" || { echo "libps3host.so lacks $sym"; exit 1; }
+          done
+          # glslang: the packaged .so is stripped, so look for a string only the
+          # real HLSL -> SPIR-V translator has (the stub without glslang lacks it).
+          grep -qa 'glslang::InitializeProcess failed' apkcheck/lib/arm64-v8a/libps3host.so || { echo "glslang not linked in"; exit 1; }
+          # The ISO-backed disc VFS links against bionic with the game's --wrap
+          # flags (fopencookie and the fortified entry points resolve).
+          NDKBIN="$ANDROID_HOME/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          WRAP=""
+          for fn in open stat lstat fstat access opendir readdir closedir rewinddir read pread lseek close fopen fdopen fileno __open_2 __read_chk __pread_chk; do WRAP="$WRAP -Wl,--wrap=$fn"; done
+          "$NDKBIN/aarch64-linux-android28-clang" -O2 -D_FORTIFY_SOURCE=2 -Wall -Werror -Ips3kit/include \
+              ps3kit/vfs/iso_vfs.c ps3kit/vfs/tests/test_iso_vfs.c $WRAP -o test_iso_vfs_android
+          "$NM" test_iso_vfs_android | grep -q ' T __wrap___open_2$' || { echo "ISO VFS: fortified open not wrapped"; exit 1; }
+          cp "$APK" GowaAndroid-selftest.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GowaAndroid-selftest-arm64
+          path: GowaAndroid-selftest.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload lint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint
+          path: android/app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore

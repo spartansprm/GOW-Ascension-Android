@@ -1,0 +1,74 @@
+plugins { id 'com.android.application' }
+
+// -PgowaGameDir=<dir holding libgowa.so>: package the recompiled game, built
+// outside Gradle from YOUR OWN lifted sources (android/README.md). Without it
+// the APK carries the runtime self-test only and contains no game code.
+def gameDir = providers.gradleProperty('gowaGameDir').orNull
+def includeGame = gameDir != null
+def repoRoot = file('../..')
+
+android {
+    namespace 'org.gowaport.android'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    ndkVersion '27.2.12479018'
+    buildFeatures { buildConfig true }
+    defaultConfig {
+        applicationId 'org.gowaport.android'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '0.1-runtime'
+        buildConfigField 'boolean', 'GAME_PACKAGED', includeGame.toString()
+        ndk { abiFilters 'arm64-v8a' }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared', '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON',
+                          '-DCMAKE_BUILD_TYPE=Release'
+            }
+        }
+    }
+    externalNativeBuild {
+        cmake { path file('src/main/cpp/CMakeLists.txt'); version '3.31.6' }
+    }
+    // The runtime is loaded with dlopen by name, so the libraries must be
+    // extracted to the native library directory, not left inside the APK.
+    packaging.jniLibs.useLegacyPackaging = true
+    buildTypes {
+        debug { jniDebuggable true }
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError true }
+}
+
+// The self-test title (ps3kit tools/make_smoke_elf.py): a few KB of
+// hand-written PPU code in the lifter's ABI, no game data. Shipped as an
+// asset next to its lift, which CMake builds into libps3smoke.so.
+def smokeAssets = layout.buildDirectory.dir('generated/smokeAssets')
+def makeSmoke = tasks.register('makeSmokeElf', Exec) {
+    def out = smokeAssets.map { it.file('selftest/smoke.elf') }
+    inputs.file(new File(repoRoot, 'ps3kit/tools/make_smoke_elf.py'))
+    inputs.file(new File(repoRoot, 'ps3kit/tools/ppu_lifter.py'))
+    outputs.dir(smokeAssets)
+    doFirst { out.get().asFile.parentFile.mkdirs() }
+    commandLine 'python3', new File(repoRoot, 'ps3kit/tools/make_smoke_elf.py').absolutePath,
+        '--out', out.get().asFile.absolutePath,
+        '--header', new File(temporaryDir, 'ppu_recomp.h').absolutePath
+}
+android.sourceSets.main.assets.srcDir(smokeAssets)
+tasks.named('preBuild').configure { dependsOn makeSmoke }
+
+if (includeGame) {
+    def gameLibraries = layout.buildDirectory.dir('generated/gameLibraries')
+    def stageGame = tasks.register('stageGameLibrary', Copy) {
+        from(file("${gameDir}/libgowa.so"))
+        into(gameLibraries.map { it.dir('arm64-v8a') })
+        doFirst { if (!file("${gameDir}/libgowa.so").isFile()) throw new GradleException("No libgowa.so in ${gameDir}") }
+    }
+    android.sourceSets.main.jniLibs.srcDir(gameLibraries)
+    tasks.named('preBuild').configure { dependsOn stageGame }
+}

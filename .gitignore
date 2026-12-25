@@ -1,0 +1,17 @@
+# Generated from the user's own game files: never committed (see README).
+/work/
+/ascension/src/
+/ascension/meta/spu/
+/ascension/meta/patch_sites.json
+/ascension/host/ascension_patch_table.inc
+/ascension/build/
+/ascension/.env
+# Build trees
+/build*/
+/android/.gradle/
+/android/**/build/
+/android/local.properties
+/android/app/.cxx/
+*.keystore
+*.jks
+__pycache__/
