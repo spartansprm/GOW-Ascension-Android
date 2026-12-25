@@ -103,14 +103,10 @@ Lo que más ayuda es quitar las **sombras en movimiento** (Equilibrado, el de f�
 
 Este port parte de **[GoW-Ascension-Recomp](https://github.com/bc160201983/GoW-Ascension-Recomp), de BilalReloaded**,
 que hizo el trabajo de fondo: la recompilación estática de God of War: Ascension desde el ejecutable de PS3 y la versión
-de Windows con Direct3D 12, sobre el runtime **ps3recomp**. La adaptación a Android ARM64, el renderizador Vulkan para
-GPU móviles, el sonido con AAudio, las cinemáticas, los controles táctiles, la app y las optimizaciones para teléfonos
-son el añadido de este repositorio.
+de Windows con Direct3D 12, sobre el runtime **ps3recomp**.
 
 El desarrollo de este port fue asistido con IA.
 
-También se apoya en **FFmpeg** (solo el decodificador MPEG-2 de las cinemáticas) y en **glslang**, de Khronos, para los
-shaders.
 
 El código de GoW-Ascension-Recomp y de ps3recomp se distribuye bajo MIT. Las dependencias conservan sus licencias,
 recogidas en [licenses/README.md](licenses/README.md) y en **Ayuda → Licencias** de la app.
