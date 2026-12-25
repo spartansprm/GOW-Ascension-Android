@@ -6,7 +6,7 @@ Vulkan, sonido y cinemáticas. Versión **1.0.0**.
 No es un emulador: el código PPU y SPU del juego se traduce a C y C++ y se ejecuta de forma nativa. Necesitas tu propia
 copia del juego; este repositorio no contiene datos ni código del juego.
 
-> **Experimental.** El juego arranca y se juega con imagen, sonido y cinemáticas, pero va muy por debajo de los 30 FPS
+> **Experimental.** El juego arranca y se juega con imagen, sonido y cinemáticas, pero va debajo de los 30 FPS
 > de PS3 y hay fallos conocidos (más abajo).
 
 ---
