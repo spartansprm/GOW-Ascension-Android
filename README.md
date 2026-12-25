@@ -93,6 +93,7 @@ Lo que más ayuda es quitar las **sombras en movimiento** (Equilibrado, el de f�
 - Solo funciona con la versión europea BCES01741 1.00.
 - Probado solo en un Galaxy A54 y un POCO X7 Pro.
 - Existen errores graficos conocidos, se arreglaran en futuras actualizaciones
+- Las caidas de fps son normales, se esta trabajando en eliminarlos.
 
 ---
 
